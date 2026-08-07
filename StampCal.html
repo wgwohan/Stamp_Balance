@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stamp Duty Calculator</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: #333;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        th, td {
+            padding: 6px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        th:nth-child(2), th:nth-child(3),
+        td:nth-child(2), td:nth-child(3) {
+            text-align: right;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 4px 6px;
+            font-size: 0.9rem;
+            text-align: right;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+
+        .summary-section {
+            background-color: #f1f5f9;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .summary-row.highlight {
+            border-top: 1px dashed var(--border-color);
+            padding-top: 6px;
+            color: #1e293b;
+        }
+
+        .summary-row.final-total {
+            border-top: 2px solid var(--primary-color);
+            padding-top: 8px;
+            margin-top: 4px;
+            font-size: 1rem;
+            color: #b91c1c;
+        }
+
+        .summary-value {
+            font-family: monospace;
+            font-size: 1rem;
+        }
+
+        .extra-input {
+            width: 90px !important;
+            font-family: monospace;
+        }
+
+        .btn-container {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .action-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            background-color: #2980b9;
+        }
+
+        /* Print styling: Center content and size for a quarter of an A4 page */
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+                margin: 0;
+                display: block;
+            }
+            .container {
+                box-shadow: none;
+                padding: 10px;
+                width: 95mm;
+                margin: 0 auto;
+                border: none;
+                transform: scale(0.9);
+                transform-origin: top center;
+            }
+            .summary-section {
+                background-color: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            th {
+                background-color: var(--primary-color) !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .btn-container {
+                display: none;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 5mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Stamp Calculation</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Stamp</th>
+                <th>Qty</th>
+                <th>Value</th>
+            </tr>
+        </thead>
+        <tbody id="stamp-table-body">
+            <!-- Populated via JavaScript -->
+        </tbody>
+    </table>
+
+    <div class="summary-section">
+        <div class="summary-row">
+            <span>Total Stamp</span>
+            <span id="total-stamp" class="summary-value">0</span>
+        </div>
+        <div class="summary-row highlight">
+            <span>To be cash</span>
+            <span id="to-be-cash" class="summary-value">40,000</span>
+        </div>
+        <div class="summary-row">
+            <span>COD Amount</span>
+            <span><input type="number" id="cod-amount" class="extra-input" value="" min="0"></span>
+        </div>
+        <div class="summary-row">
+            <span>SP Amount</span>
+            <span><input type="number" id="sp-amount" class="extra-input" value="" min="0"></span>
+        </div>
+        <div class="summary-row">
+            <span>Other Amount</span>
+            <span><input type="number" id="other-amount" class="extra-input" value="" min="0"></span>
+        </div>
+        <div class="summary-row final-total">
+            <span>Final Total</span>
+            <span id="final-total" class="summary-value">40,000</span>
+        </div>
+    </div>
+
+    <div class="btn-container">
+        <button class="action-btn" id="print-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+            Save as PDF / Print
+        </button>
+    </div>
+</div>
+
+<script>
+    const stampData = [
+        { denomination: 1 },
+        { denomination: 200 },
+        { denomination: 100 },
+        { denomination: 5 },
+        { denomination: 10 },
+        { denomination: 20 },
+        { denomination: 25 },
+        { denomination: 30 },
+        { denomination: 50 },
+        { denomination: 110 },
+        { denomination: 20 }
+    ];
+
+    const tableBody = document.getElementById('stamp-table-body');
+    const totalStampEl = document.getElementById('total-stamp');
+    const toBeCashEl = document.getElementById('to-be-cash');
+    const finalTotalEl = document.getElementById('final-total');
+    
+    const codInput = document.getElementById('cod-amount');
+    const spInput = document.getElementById('sp-amount');
+    const otherInput = document.getElementById('other-amount');
+
+    stampData.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${item.denomination}</td>
+            <td>
+                <input type="number" min="0" value="" data-index="${index}" class="qty-input">
+            </td>
+            <td class="row-value" id="val-${index}">0</td>
+        `;
+        tableBody.appendChild(tr);
+    });
+
+    const inputs = document.querySelectorAll('.qty-input');
+
+    function calculateTotals() {
+        let totalStampValue = 0;
+
+        inputs.forEach((input, index) => {
+            const qty = parseFloat(input.value) || 0;
+            const denomination = stampData[index].denomination;
+            const lineValue = qty * denomination;
+            
+            document.getElementById(`val-${index}`).textContent = lineValue.toLocaleString();
+            totalStampValue += lineValue;
+        });
+
+        totalStampEl.textContent = totalStampValue.toLocaleString();
+        
+        let toBeCashVal = 40000 - totalStampValue;
+        toBeCashEl.textContent = toBeCashVal.toLocaleString();
+
+        const codVal = parseFloat(codInput.value) || 0;
+        const spVal = parseFloat(spInput.value) || 0;
+        const otherVal = parseFloat(otherInput.value) || 0;
+
+        let finalTotalVal = toBeCashVal + codVal + spVal + otherVal;
+        finalTotalEl.textContent = finalTotalVal.toLocaleString();
+    }
+
+    inputs.forEach((input, index) => {
+        input.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const nextInput = inputs[index + 1];
+                if (nextInput) {
+                    nextInput.focus();
+                    nextInput.select();
+                } else {
+                    codInput.focus();
+                    codInput.select();
+                }
+            }
+        });
+        input.addEventListener('input', calculateTotals);
+    });
+
+    [codInput, spInput, otherInput].forEach(input => {
+        input.addEventListener('input', calculateTotals);
+        input.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                this.blur();
+            }
+        });
+    });
+
+    // Dynamically set document title to "Stamp Balance - YYYY-MM-DD" before printing
+    document.getElementById('print-btn').addEventListener('click', function() {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        
+        document.title = `Stamp Balance - ${yyyy}-${mm}-${dd}`;
+        window.print();
+    });
+
+    calculateTotals();
+</script>
+
+</body>
+</html>
+
